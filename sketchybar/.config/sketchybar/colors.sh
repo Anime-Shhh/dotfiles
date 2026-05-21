@@ -1,43 +1,48 @@
 #!/bin/bash
 
-export WHITE=0xffffffff
+CACHE_DIR="$HOME/.cache/sketchybar"
+DOMINANT_FILE="$CACHE_DIR/dominant_color"
+BACKGROUND_FILE="$CACHE_DIR/background_color"
 
-# -- Teal Scheme --
-#export BAR_COLOR=0xff001f30
-#export ITEM_BG_COLOR=0xff003547
-#export ACCENT_COLOR=0xff2cf9ed
+DEFAULT_FOREGROUND=0xffcad3f5
+DEFAULT_BACKGROUND=0xff3c3e4f
 
-# -- Gray Scheme --
-export BAR_COLOR=0xff101314
-export ITEM_BG_COLOR=0xff353c3f
-export ACCENT_COLOR=0xffffffff
+THEME_FOREGROUND=$(cat "$DOMINANT_FILE" 2>/dev/null)
+THEME_BACKGROUND=$(cat "$BACKGROUND_FILE" 2>/dev/null)
 
-# -- Purple Scheme --
-# export BAR_COLOR=0xff140c42
-# export ITEM_BG_COLOR=0xff2b1c84
-# export ACCENT_COLOR=0xffeb46f9
+if [ -z "$THEME_FOREGROUND" ]; then
+  THEME_FOREGROUND="$DEFAULT_FOREGROUND"
+fi
 
-# -- Red Scheme ---
-# export BAR_COLOR=0xff23090e
-# export ITEM_BG_COLOR=0xff591221
-# export ACCENT_COLOR=0xffff2453
+if [ -z "$THEME_BACKGROUND" ]; then
+  THEME_BACKGROUND="$DEFAULT_BACKGROUND"
+fi
 
-# -- Blue Scheme ---
-# export BAR_COLOR=0xff021254
-# export ITEM_BG_COLOR=0xff093aa8
-# export ACCENT_COLOR=0xff15bdf9
+theme_rgb="${THEME_BACKGROUND:4}"
 
-# -- Green Scheme --
-# export BAR_COLOR=0xff003315
-# export ITEM_BG_COLOR=0xff008c39
-# export ACCENT_COLOR=0xff1dfca1
+# Color Palette
+export BLACK=0xff181926
+export WHITE="$THEME_FOREGROUND"
+export RED=0xffed8796
+export GREEN=0xffa6da95
+export BLUE=0xff8aadf4
+export YELLOW=0xffeed49f
+export ORANGE=0xfff5a97f
+export MAGENTA=0xffc6a0f6
+export GREY=0xff939ab7
+export TRANSPARENT=0x00000000
 
-# -- Orange Scheme --
-# export BAR_COLOR=0xff381c02
-# export ITEM_BG_COLOR=0xff99440a
-# export ACCENT_COLOR=0xfff97716
+# Theme colors used throughout the ported config
+export BAR_COLOR="0xa0${theme_rgb}"
+export ICON_COLOR="$THEME_FOREGROUND"
+export LABEL_COLOR="$THEME_FOREGROUND"
+export BACKGROUND_1="0x90${theme_rgb}"
+export BACKGROUND_2="0xc0${theme_rgb}"
+export POPUP_BACKGROUND_COLOR="0xf0${theme_rgb}"
+export POPUP_BORDER_COLOR="$THEME_FOREGROUND"
 
-# -- Yellow Scheme --
-# export BAR_COLOR=0xff2d2b02
-# export ITEM_BG_COLOR=0xff8e7e0a
-# export ACCENT_COLOR=0xfff7fc17
+export THEME_FOREGROUND
+export THEME_BACKGROUND
+export ITEM_BG_COLOR="$BACKGROUND_1"
+export ACCENT_COLOR="$THEME_FOREGROUND"
+export SHADOW_COLOR=$BLACK

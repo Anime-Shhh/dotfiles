@@ -51,3 +51,7 @@ yabai -m rule --add state=floating manage=on above=1
 yabai -m config external_bar all:32:0
 
 
+
+yabai -m signal --add event=window_focused action="sketchybar --trigger window_focus"
+yabai -m signal --add event=window_created action="sketchybar --trigger windows_on_spaces"
+yabai -m signal --add event=window_destroyed action="sketchybar --trigger windows_on_spaces"

@@ -17,11 +17,18 @@
 CACHE_DIR="$HOME/.cache/sketchybar"
 LAST_TRACK_FILE="$CACHE_DIR/last_track_id"
 LAST_STATE_FILE="$CACHE_DIR/last_state"
+LAST_WALLPAPER_FILE="$CACHE_DIR/last_wallpaper_key"
 ALBUM_CACHE="$CACHE_DIR/album_art.jpg"
 WALLPAPER_CACHE="$CACHE_DIR/wallpaper.jpg"
-COLOR_EXTRACTOR="$HOME/.config/sketchybar/scripts/color_extractor.py"
+COLOR_EXTRACTOR="$CONFIG_DIR/scripts/color_extractor.py"
 
 mkdir -p "$CACHE_DIR"
+
+with_alpha() {
+    local alpha="$1"
+    local color="$2"
+    printf '0x%s%s\n' "$alpha" "${color:4}"
+}
 
 # -------------------------------------------------------------------
 # Apply extracted colors to every sketchybar item
@@ -37,17 +44,39 @@ apply_colors() {
     echo "$dominant"   > "$CACHE_DIR/dominant_color"
     echo "$background" > "$CACHE_DIR/background_color"
 
+    local bar_color surface_color border_color popup_color
+    bar_color=$(with_alpha "a0" "$background")
+    surface_color=$(with_alpha "90" "$background")
+    border_color=$(with_alpha "c0" "$background")
+    popup_color=$(with_alpha "f0" "$background")
+
     # Build one batched sketchybar call for all items
     local args=(
-        --set volume         background.color="$background" label.color="$dominant" icon.color="$dominant"
-        --set battery        background.color="$background" label.color="$dominant" icon.color="$dominant"
-        --set calendar       background.color="$background" label.color="$dominant" icon.color="$dominant"
-        --set front_app      background.color="$background" label.color="$dominant" icon.color="$dominant"
-        --set space_separator icon.color="$dominant"
+        --bar color="$bar_color"
+        --default icon.color="$dominant" label.color="$dominant" popup.background.color="$popup_color" popup.background.border_color="$dominant"
+        --set spaces background.color="$surface_color" background.border_color="$border_color"
+        --set status background.color="$surface_color" background.border_color="$border_color"
+        --set separator icon.color="$dominant"
+        --set apple.logo icon.color="$dominant"
+        --set front_app label.color="$dominant"
+        --set yabai label.color="$dominant"
+        --set spotify.anchor icon.color="$dominant"
+        --set spotify.controls background.color="$dominant"
+        --set spotify.play background.border_color="$dominant"
+        --set calendar icon.color="$dominant" label.color="$dominant"
+        --set brew label.color="$dominant"
+        --set github.bell label.highlight_color="$dominant"
+        --set volume slider.highlight_color="$dominant" slider.background.color="$surface_color"
+        --set volume_icon icon.color="$dominant" label.color="$dominant"
+        --set battery label.color="$dominant"
+        --set cpu.top label.color="$dominant"
+        --set cpu.percent label.color="$dominant"
     )
 
-    for sid in 1 2 3 4 5 6 7 8 9 10; do
-        args+=(--set "space.$sid" background.color="$background" label.color="$dominant" icon.color="$dominant")
+    for sid in $(seq 1 15); do
+        args+=(
+            --set "space.$sid" icon.color="$dominant" label.color="$dominant" label.background.color="$surface_color"
+        )
     done
 
     sketchybar "${args[@]}"
@@ -57,19 +86,21 @@ apply_colors() {
 # Wallpaper color fallback
 # -------------------------------------------------------------------
 use_wallpaper_colors() {
-    local last_state
-    last_state=$(cat "$LAST_STATE_FILE" 2>/dev/null)
-
-    # Already showing wallpaper colors — skip unless forced refresh
-    if [[ "$last_state" == "wallpaper" && "$SENDER" != "system_woke" && "$SENDER" != "forced" ]]; then
-        return
-    fi
-
     # Get current desktop wallpaper path
     local wallpaper_path
     wallpaper_path=$(osascript -e 'tell application "System Events" to tell current desktop to get picture' 2>/dev/null)
 
     if [ -z "$wallpaper_path" ] || [ ! -f "$wallpaper_path" ]; then
+        return
+    fi
+
+    local wallpaper_mtime wallpaper_key last_wallpaper_key last_state
+    wallpaper_mtime=$(stat -f '%m' "$wallpaper_path" 2>/dev/null)
+    wallpaper_key="${wallpaper_path}:${wallpaper_mtime}"
+    last_wallpaper_key=$(cat "$LAST_WALLPAPER_FILE" 2>/dev/null)
+    last_state=$(cat "$LAST_STATE_FILE" 2>/dev/null)
+
+    if [[ "$last_state" == "wallpaper" && "$wallpaper_key" == "$last_wallpaper_key" && "$SENDER" != "system_woke" && "$SENDER" != "forced" ]]; then
         return
     fi
 
@@ -93,6 +124,7 @@ use_wallpaper_colors() {
     apply_colors "$dominant" "$background"
 
     echo "wallpaper" > "$LAST_STATE_FILE"
+    echo "$wallpaper_key" > "$LAST_WALLPAPER_FILE"
     rm -f "$LAST_TRACK_FILE"
 }
 
@@ -102,7 +134,7 @@ use_wallpaper_colors() {
 
 # On system wake, clear caches so we re-evaluate from scratch
 if [[ "$SENDER" == "system_woke" ]]; then
-    rm -f "$LAST_TRACK_FILE" "$LAST_STATE_FILE"
+    rm -f "$LAST_TRACK_FILE" "$LAST_STATE_FILE" "$LAST_WALLPAPER_FILE"
 fi
 
 # Small delay to let Spotify settle after a state change
@@ -140,6 +172,7 @@ fi
 # Record new track
 echo "$TRACK_ID" > "$LAST_TRACK_FILE"
 echo "spotify"   > "$LAST_STATE_FILE"
+rm -f "$LAST_WALLPAPER_FILE"
 
 # Download album art
 ARTWORK_URL=$(osascript -e \
