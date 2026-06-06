@@ -42,14 +42,27 @@ shuffle ()
 update ()
 {
   PLAYING=1
-  if [ "$(echo "$INFO" | jq -r '.["Player State"]')" = "Playing" ]; then
+  # Handle both spotify_change event and forced update
+  if [ "$SENDER" = "spotify_change" ]; then
+    PLAYER_STATE="$(echo "$INFO" | jq -r '.["Player State"]')"
+  else
+    PLAYER_STATE=$(osascript -e 'tell application "Spotify" to player state as string' 2>/dev/null)
+  fi
+
+  if [ "$PLAYER_STATE" = "Playing" ] || [ "$PLAYER_STATE" = "playing" ]; then
     PLAYING=0
-    TRACK="$(echo "$INFO" | jq -r .Name | sed 's/\(.\{20\}\).*/\1.../')"
-    ARTIST="$(echo "$INFO" | jq -r .Artist | sed 's/\(.\{20\}\).*/\1.../')"
-    ALBUM="$(echo "$INFO" | jq -r .Album | sed 's/\(.\{25\}\).*/\1.../')"
-    SHUFFLE=$(osascript -e 'tell application "Spotify" to get shuffling')
-    REPEAT=$(osascript -e 'tell application "Spotify" to get repeating')
-    COVER=$(osascript -e 'tell application "Spotify" to get artwork url of current track')
+    if [ "$SENDER" = "spotify_change" ]; then
+      TRACK="$(echo "$INFO" | jq -r .Name | sed 's/\(.\{20\}\).*/\1.../')"
+      ARTIST="$(echo "$INFO" | jq -r .Artist | sed 's/\(.\{20\}\).*/\1.../')"
+      ALBUM="$(echo "$INFO" | jq -r .Album | sed 's/\(.\{25\}\).*/\1.../')"
+    else
+      TRACK="$(osascript -e 'tell application "Spotify" to get name of current track' 2>/dev/null | sed 's/\(.\{20\}\).*/\1.../')"
+      ARTIST="$(osascript -e 'tell application "Spotify" to get artist of current track' 2>/dev/null | sed 's/\(.\{20\}\).*/\1.../')"
+      ALBUM="$(osascript -e 'tell application "Spotify" to get album of current track' 2>/dev/null | sed 's/\(.\{25\}\).*/\1.../')"
+    fi
+    SHUFFLE=$(osascript -e 'tell application "Spotify" to get shuffling' 2>/dev/null)
+    REPEAT=$(osascript -e 'tell application "Spotify" to get repeating' 2>/dev/null)
+    COVER=$(osascript -e 'tell application "Spotify" to get artwork url of current track' 2>/dev/null)
   fi
 
   args=()
@@ -69,34 +82,38 @@ update ()
            --set spotify.repeat icon.highlight=$REPEAT
            --set spotify.cover background.image="/tmp/cover.jpg"
                                background.color=0x00000000
-           --set spotify.anchor drawing=on                      )
+           --set spotify.anchor drawing=on
+           --set spotify.state updates=on )
   else
     args+=(--set spotify.anchor drawing=off popup.drawing=off
-           --set spotify.play icon=􀊄                         )
+           --set spotify.play icon=􀊄
+           --set spotify.state updates=off )
   fi
   sketchybar -m "${args[@]}"
 }
 
 scrubbing() {
-  DURATION_MS=$(osascript -e 'tell application "Spotify" to get duration of current track')
+  DURATION_MS=$(osascript -e 'tell application "Spotify" to get duration of current track' 2>/dev/null)
   DURATION=$((DURATION_MS/1000))
 
   TARGET=$((DURATION*PERCENTAGE/100))
-  osascript -e "tell application \"Spotify\" to set player position to $TARGET"
+  osascript -e "tell application \"Spotify\" to set player position to $TARGET" 2>/dev/null
   sketchybar --set spotify.state slider.percentage=$PERCENTAGE
 }
 
 scroll() {
-  DURATION_MS=$(osascript -e 'tell application "Spotify" to get duration of current track')
+  DURATION_MS=$(osascript -e 'tell application "Spotify" to get duration of current track' 2>/dev/null)
   DURATION=$((DURATION_MS/1000))
 
-  FLOAT="$(osascript -e 'tell application "Spotify" to get player position')"
+  FLOAT="$(osascript -e 'tell application "Spotify" to get player position' 2>/dev/null)"
   TIME=${FLOAT%.*}
   
-  sketchybar --animate linear 10 \
-             --set spotify.state slider.percentage="$((TIME*100/DURATION))" \
-                                 icon="$(date -r $TIME +'%M:%S')" \
-                                 label="$(date -r $DURATION +'%M:%S')"
+  if [ -n "$TIME" ] && [ -n "$DURATION" ] && [ "$DURATION" -gt 0 ]; then
+    sketchybar --animate linear 10 \
+               --set spotify.state slider.percentage="$((TIME*100/DURATION))" \
+                                   icon="$(date -r $TIME +'%M:%S')" \
+                                   label="$(date -r $DURATION +'%M:%S')"
+  fi
 }
 
 mouse_clicked () {
@@ -140,7 +157,7 @@ case "$SENDER" in
   ;;
   "routine") routine
   ;;
-  "forced") exit 0
+  "forced") update
   ;;
   *) update
   ;;

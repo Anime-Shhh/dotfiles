@@ -4,7 +4,7 @@ POPUP_OFF="sketchybar --set apple.logo popup.drawing=off"
 POPUP_CLICK_SCRIPT="sketchybar --set \$NAME popup.drawing=toggle"
 
 apple_logo=(
-  icon="Apple"
+  icon=$APPLE
   icon.font="$FONT:Bold:13.0"
   icon.color=$GREEN
   padding_right=15

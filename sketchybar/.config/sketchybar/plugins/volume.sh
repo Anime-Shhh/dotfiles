@@ -18,19 +18,19 @@ set_volume_icon() {
     *) ICON=$VOLUME_100
   esac
 
-  sketchybar --set volume_icon label=$ICON
+  sketchybar --set volume_icon icon=$ICON
 }
 
 volume_change() {
   set_volume_icon "$INFO"
 
   sketchybar --set $NAME slider.percentage=$INFO \
-             --set volume_icon icon="$INFO%" \
+             --set volume_icon label="$INFO%" \
              --animate tanh 30 --set $NAME slider.width=$WIDTH 
 
   sleep 2
 
-  # Check wether the volume was changed another time while sleeping
+  # Check whether the volume was changed another time while sleeping
   FINAL_PERCENTAGE=$(sketchybar --query $NAME | jq -r ".slider.percentage")
   if [ "$FINAL_PERCENTAGE" -eq "$INFO" ]; then
     sketchybar --animate tanh 30 --set $NAME slider.width=0
@@ -57,7 +57,7 @@ case "$SENDER" in
     if [ -n "$CURRENT_VOLUME" ]; then
       set_volume_icon "$CURRENT_VOLUME"
       sketchybar --set "$NAME" slider.percentage="$CURRENT_VOLUME" \
-                 --set volume_icon icon="$CURRENT_VOLUME%"
+                 --set volume_icon label="$CURRENT_VOLUME%"
     fi
   ;;
   "mouse.clicked") mouse_clicked

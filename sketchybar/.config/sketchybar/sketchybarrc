@@ -7,7 +7,7 @@ ITEM_DIR="$CONFIG_DIR/items"     # Directory where the items are configured
 PLUGIN_DIR="$CONFIG_DIR/plugins" # Directory where all the plugin scripts are stored
 HELPER_DIR="$CONFIG_DIR/helper"
 
-FONT="SF Pro Text" # Needs to have Regular, Bold, Semibold, Heavy and Black variants
+FONT="SF Pro" # Needs to have Regular, Bold, Semibold, Heavy and Black variants
 PADDINGS=3    # All paddings use this value (icon, label, background)
 
 # Setting up and starting the helper process
@@ -81,7 +81,6 @@ source "$ITEM_DIR/cpu.sh"
 theme_sync=(
   drawing=off
   updates=on
-  update_freq=60
   script="$PLUGIN_DIR/spotify_color.sh"
 )
 

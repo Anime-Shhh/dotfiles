@@ -86,7 +86,7 @@ apply_colors() {
 # Wallpaper color fallback
 # -------------------------------------------------------------------
 use_wallpaper_colors() {
-    # Get current desktop wallpaper path
+    # Get current desktop wallpaper path (Fast AppleScript)
     local wallpaper_path
     wallpaper_path=$(osascript -e 'tell application "System Events" to tell current desktop to get picture' 2>/dev/null)
 
@@ -141,27 +141,31 @@ fi
 sleep 0.3
 
 # Is Spotify even running?
-SPOTIFY_RUNNING=$(osascript -e \
-    'tell application "System Events" to (name of processes) contains "Spotify"' 2>/dev/null)
-
-if [[ "$SPOTIFY_RUNNING" != "true" ]]; then
+if ! pgrep -q -x "Spotify"; then
     use_wallpaper_colors
     exit 0
 fi
 
-# What is Spotify doing?
-PLAYER_STATE=$(osascript -e \
-    'tell application "Spotify" to player state as string' 2>/dev/null)
+# What is Spotify doing? We can parse $INFO if it came from spotify_change!
+if [ "$SENDER" = "spotify_change" ]; then
+    PLAYER_STATE="$(echo "$INFO" | jq -r '.["Player State"]')"
+else
+    PLAYER_STATE=$(osascript -e 'tell application "Spotify" to player state as string' 2>/dev/null)
+fi
 
-if [[ "$PLAYER_STATE" != "playing" ]]; then
+if [[ "$PLAYER_STATE" != "Playing" && "$PLAYER_STATE" != "playing" ]]; then
     use_wallpaper_colors
     exit 0
 fi
 
 # --- Spotify is playing ---------------------------------------------------
 
-TRACK_ID=$(osascript -e \
-    'tell application "Spotify" to get id of current track' 2>/dev/null)
+if [ "$SENDER" = "spotify_change" ]; then
+    TRACK_ID="$(echo "$INFO" | jq -r '.["Track ID"]')"
+else
+    TRACK_ID=$(osascript -e 'tell application "Spotify" to get id of current track' 2>/dev/null)
+fi
+
 LAST_TRACK=$(cat "$LAST_TRACK_FILE" 2>/dev/null)
 
 # Same track — nothing to do
@@ -175,8 +179,7 @@ echo "spotify"   > "$LAST_STATE_FILE"
 rm -f "$LAST_WALLPAPER_FILE"
 
 # Download album art
-ARTWORK_URL=$(osascript -e \
-    'tell application "Spotify" to get artwork url of current track' 2>/dev/null)
+ARTWORK_URL=$(osascript -e 'tell application "Spotify" to get artwork url of current track' 2>/dev/null)
 
 if [ -z "$ARTWORK_URL" ]; then
     exit 0
