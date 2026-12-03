@@ -36,6 +36,18 @@ function icon_map() {
   "Discord" | "Discord Canary" | "Discord PTB")
     icon_result=":discord:"
     ;;
+  "Vesktop")
+    icon_result=":discord:"
+    ;;
+  "Books")
+    icon_result=":book:"
+    ;;
+  "ChatGPT")
+    icon_result=":widget:"
+    ;;
+  "Zen")
+    icon_result=":firefox:"
+    ;;
   "Logseq")
     icon_result=":logseq:"
     ;;

@@ -18,6 +18,18 @@ cpu_percent=(
   icon.drawing=off
   update_freq=2
   mach_helper="$HELPER"
+  click_script="$PLUGIN_DIR/system_stats.sh"
+  popup.align=right
+)
+
+cpu_top_process=(
+  icon.drawing=off
+  label="Collecting CPU data..."
+  label.font="$FONT:Semibold:12.0"
+  label.padding_left=10
+  label.padding_right=10
+  padding_left=6
+  padding_right=6
 )
 
 cpu_sys=(
@@ -45,6 +57,9 @@ sketchybar --add item cpu.top right              \
                                                  \
            --add item cpu.percent right          \
            --set cpu.percent "${cpu_percent[@]}" \
+                                                 \
+           --add item cpu.top_process popup.cpu.percent \
+           --set cpu.top_process "${cpu_top_process[@]}" \
                                                  \
            --add graph cpu.sys right 75          \
            --set cpu.sys "${cpu_sys[@]}"         \

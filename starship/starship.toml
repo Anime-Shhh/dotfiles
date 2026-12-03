@@ -1,66 +1,106 @@
-add_newline = false
-# A minimal left prompt
-format = """$directory$character"""
-palette = "catppuccin_mocha"
-# move the rest of the prompt to the right
-right_format = """$all"""
+# Pastel Powerline prompt inspired by Typecraft's Starship configuration.
+# https://github.com/typecraft-dev/dotfiles/blob/master/starship/.config/starship.toml
+"$schema" = "https://starship.rs/config-schema.json"
+add_newline = true
 command_timeout = 1000
-
-[character]
-vicmd_symbol = "[N] >>>"
-success_symbol = '[➜](bold green)'
-
-[directory.substitutions]
-'~/tests/starship-custom' = 'work-project'
-
-[git_branch]
-format =  '[$symbol$branch(:$remote_branch)]($style)'
-
-[aws]
-format = '[$symbol(profile: "$profile" )(\(region: $region\) )]($style)'
-disabled = false
-style = 'bold blue'
-symbol = " "
-
-[golang]
-format = '[ ](bold cyan)'
-
-[kubernetes]
-symbol = '☸ '
-disabled = true
-detect_files = ['Dockerfile']
-format = '[$symbol$context( \($namespace\))]($style) '
-contexts = [
-  { context_pattern = "arn:aws:eks:us-west-2:577926974532:cluster/zd-pvc-omer", style = "green", context_alias = "omerxx", symbol = " " },
-]
-
-[docker_context]
-disabled = true
+palette = "catppuccin_mocha"
+format = """
+[](fg:surface0)\
+$os\
+$username\
+[](fg:surface0 bg:peach)\
+$directory\
+[](fg:peach bg:green)\
+$git_branch\
+$git_status\
+[](fg:green bg:teal)\
+$nodejs\
+$python\
+$rust\
+$golang\
+[](fg:teal bg:blue)\
+[](fg:blue bg:pink)\
+$time\
+[](fg:pink)\
+$line_break$character"""
 
 [palettes.catppuccin_mocha]
-rosewater = "#f5e0dc"
-flamingo = "#f2cdcd"
-pink = "#f5c2e7"
-mauve = "#cba6f7"
-red = "#f38ba8"
-maroon = "#eba0ac"
+surface0 = "#313244"
+text = "#cdd6f4"
+base = "#1e1e2e"
 peach = "#fab387"
-yellow = "#f9e2af"
 green = "#a6e3a1"
 teal = "#94e2d5"
-sky = "#89dceb"
-sapphire = "#74c7ec"
 blue = "#89b4fa"
-lavender = "#b4befe"
-text = "#cdd6f4"
-subtext1 = "#bac2de"
-subtext0 = "#a6adc8"
-overlay2 = "#9399b2"
-overlay1 = "#7f849c"
-overlay0 = "#6c7086"
-surface2 = "#585b70"
-surface1 = "#45475a"
-surface0 = "#313244"
-base = "#1e1e2e"
-mantle = "#181825"
-crust = "#11111b"
+pink = "#f5c2e7"
+red = "#f38ba8"
+
+[os]
+disabled = false
+style = "fg:text bg:surface0"
+format = "[$symbol]($style)"
+
+[os.symbols]
+Macos = ""
+Linux = ""
+Arch = ""
+Windows = ""
+
+[username]
+show_always = true
+style_user = "fg:text bg:surface0"
+style_root = "fg:red bg:surface0"
+format = "[ $user ]($style)"
+
+[directory]
+style = "fg:base bg:peach"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+truncate_to_repo = false
+home_symbol = "~"
+read_only = " "
+read_only_style = "fg:red bg:peach"
+
+[git_branch]
+symbol = ""
+style = "fg:base bg:green"
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+style = "fg:base bg:green"
+format = "[($all_status$ahead_behind )]($style)"
+
+[nodejs]
+symbol = ""
+style = "fg:base bg:teal"
+format = "[ $symbol $version ]($style)"
+
+[python]
+symbol = ""
+style = "fg:base bg:teal"
+format = '[ $symbol $version( \($virtualenv\)) ]($style)'
+
+[rust]
+symbol = ""
+style = "fg:base bg:teal"
+format = "[ $symbol $version ]($style)"
+
+[golang]
+symbol = ""
+style = "fg:base bg:teal"
+format = "[ $symbol $version ]($style)"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "fg:base bg:pink"
+format = "[  $time ]($style)"
+
+[line_break]
+disabled = false
+
+[character]
+success_symbol = "[➜](bold fg:green)"
+error_symbol = "[➜](bold fg:red)"
+vimcmd_symbol = "[❮](bold fg:green)"

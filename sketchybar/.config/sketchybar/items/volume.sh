@@ -21,7 +21,10 @@ volume_icon=(
   icon.width=25
   icon.align=left
   icon.font="$FONT:Regular:14.0"
-  label.width=25
+  # Keep the idle widget to the icon only. The plugin temporarily makes this
+  # wide enough for e.g. `100%` while the slider is visible.
+  label.drawing=off
+  label.width=0
   label.align=left
   label.font="$FONT:Regular:14.0"
 )
@@ -42,5 +45,5 @@ sketchybar --add slider volume right            \
            --add item volume_icon right         \
            --set volume_icon "${volume_icon[@]}"
 
-sketchybar --add bracket status brew github.bell volume_icon \
+sketchybar --add bracket status battery volume_icon \
            --set status "${status_bracket[@]}"

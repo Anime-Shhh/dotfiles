@@ -25,15 +25,18 @@ volume_change() {
   set_volume_icon "$INFO"
 
   sketchybar --set $NAME slider.percentage=$INFO \
-             --set volume_icon label="$INFO%" \
+             --set volume_icon label="$INFO%" label.drawing=on label.width=38 \
              --animate tanh 30 --set $NAME slider.width=$WIDTH 
 
   sleep 2
 
   # Check whether the volume was changed another time while sleeping
   FINAL_PERCENTAGE=$(sketchybar --query $NAME | jq -r ".slider.percentage")
-  if [ "$FINAL_PERCENTAGE" -eq "$INFO" ]; then
-    sketchybar --animate tanh 30 --set $NAME slider.width=0
+  # An empty query can occur briefly while the bar is reloading. In that case,
+  # still collapse cleanly instead of feeding an empty value to `-eq`.
+  if [ -z "$FINAL_PERCENTAGE" ] || [ "$FINAL_PERCENTAGE" = "$INFO" ]; then
+    sketchybar --animate tanh 30 --set $NAME slider.width=0 \
+               --set volume_icon label.drawing=off label.width=0
   fi
 }
 
@@ -57,7 +60,7 @@ case "$SENDER" in
     if [ -n "$CURRENT_VOLUME" ]; then
       set_volume_icon "$CURRENT_VOLUME"
       sketchybar --set "$NAME" slider.percentage="$CURRENT_VOLUME" \
-                 --set volume_icon label="$CURRENT_VOLUME%"
+                 --set volume_icon label="$CURRENT_VOLUME%" label.drawing=off label.width=0
     fi
   ;;
   "mouse.clicked") mouse_clicked

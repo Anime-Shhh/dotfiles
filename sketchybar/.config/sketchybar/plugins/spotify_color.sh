@@ -64,8 +64,6 @@ apply_colors() {
         --set spotify.controls background.color="$dominant"
         --set spotify.play background.border_color="$dominant"
         --set calendar icon.color="$dominant" label.color="$dominant"
-        --set brew label.color="$dominant"
-        --set github.bell label.highlight_color="$dominant"
         --set volume slider.highlight_color="$dominant" slider.background.color="$surface_color"
         --set volume_icon icon.color="$dominant" label.color="$dominant"
         --set battery label.color="$dominant"

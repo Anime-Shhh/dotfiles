@@ -102,7 +102,7 @@ return {
         enabled = true,
         doc = {
           enabled = true,
-          inline = true, -- Ghostty supports unicode placeholders
+          inline = true, -- needs unicode placeholders (Ghostty natively, Rex via SNACKS_KITTY)
           float = true,
           max_width = 80,
           max_height = 40,
@@ -121,6 +121,15 @@ return {
       },
     },
     init = function()
+      -- Rex speaks the Kitty graphics protocol (incl. unicode placeholders) but
+      -- identifies itself as `rex` in its XTVERSION reply, which snacks.image does
+      -- not recognise. Unknown terminals get `placeholders = nil`, so snacks drops
+      -- the inline renderer and falls back to a floating preview that only appears
+      -- for the image under the cursor. Tell snacks to treat Rex as kitty.
+      if vim.env.TERM_PROGRAM == "rex" and vim.env.SNACKS_KITTY == nil then
+        vim.env.SNACKS_KITTY = "1"
+      end
+
       LazyVim.on_very_lazy(function()
         image_toggle("image", "Markdown Images"):map("<leader>uP")
         image_toggle("math", "Markdown Math"):map("<leader>uM")

@@ -194,6 +194,21 @@ case $@ in
 "Discord" | "Discord Canary" | "Discord PTB")
   icon_result=":discord:"
   ;;
+"Vesktop")
+  icon_result=":discord:"
+  ;;
+"Books")
+  icon_result=":book:"
+  ;;
+"ChatGPT")
+  # The installed app font has no ChatGPT glyph; `widget` is a distinct
+  # compact stand-in that keeps the space strip legible.
+  icon_result=":widget:"
+  ;;
+"Zen")
+  # The installed app font has no Zen Browser glyph; use its browser mark.
+  icon_result=":firefox:"
+  ;;
 "Vivaldi")
   icon_result=":vivaldi:"
   ;;
