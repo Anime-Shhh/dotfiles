@@ -11,8 +11,12 @@ windows_on_spaces () {
       icon_strip=" "
       # `is-visible` is false for every window on an inactive space, so filter
       # only states that make the window unavailable when visiting that space.
+      # Windows without an accessibility reference/role are leftovers of
+      # closed windows or quit apps that the window server still reports
+      # (often sticky, so they show on every space) — skip them.
       apps=$(yabai -m query --windows --space "$space" \
-        | jq -r '.[] | select(."is-minimized" == false and ."is-hidden" == false) | .app')
+        | jq -r '.[] | select(."has-ax-reference" == true and .role == "AXWindow"
+                              and ."is-minimized" == false and ."is-hidden" == false) | .app')
       if [ "$apps" != "" ]; then
         while IFS= read -r app; do
           icon_strip+=" $($CONFIG_DIR/plugins/icon_map.sh "$app")"
